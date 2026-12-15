@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurar Disparo Blip</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/postmonger/0.0.16/postmonger.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      padding: 20px;
+      margin: 0;
+      color: #1e293b;
+      background-color: #ffffff;
+    }
+    h3 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 16px;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .field-group { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    .required { color: #dc2626; }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 13px;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+    small {
+      display: block;
+      color: #64748b;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+    .divider {
+      margin: 18px 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <h3>Disparo Ativo WhatsApp (Blip Growth)</h3>
+
+  <div class="field-group">
+    <label>Nome do Template (aprovado na Meta) <span class="required">*</span></label>
+    <input id="templateName" type="text" placeholder="ex: confirmacao_pedido_v1" />
+  </div>
+
+  <div class="field-group">
+    <label>Campo de Telefone da Data Extension <span class="required">*</span></label>
+    <input id="phoneField" type="text" placeholder="ex: Telefone" />
+    <small>Nome exato da coluna de telefone na Data Extension de entrada.</small>
+  </div>
+
+  <div class="field-group">
+    <label>Variável {{1}} do Template (Coluna da DE)</label>
+    <input id="param1Field" type="text" placeholder="ex: PrimeiroNome" />
+  </div>
+
+  <div class="field-group">
+    <label>Variável {{2}} do Template (Coluna da DE)</label>
+    <input id="param2Field" type="text" placeholder="ex: NumeroPedido" />
+  </div>
+
+  <div class="divider">Redirecionamento no Bot (Opcional)</div>
+
+  <div class="field-group">
+    <label>Master State / ID do Subbot</label>
+    <input id="masterState" type="text" placeholder="ex: atendimento@msging.net" />
+  </div>
+
+  <div class="field-group">
+    <label>Flow ID do Builder</label>
+    <input id="flowId" type="text" placeholder="ex: 4d2a1b3c-0000-0000-0000-000000000000" />
+  </div>
+
+  <div class="field-group">
+    <label>State ID / Bloco de Destino</label>
+    <input id="stateId" type="text" placeholder="ex: onboarding-ativo" />
+  </div>
+
+  <script>
+    const connection = new Postmonger.Session();
+    let payload = {};
+    let eventDefinitionKey = "";
+
+    window.onload = () => connection.trigger("ready");
+
+    connection.on("initActivity", (data) => {
+      if (data) payload = data;
+      const inArgs = (payload.arguments && payload.arguments.execute && payload.arguments.execute.inArguments) || [];
+      const saved = Object.assign({}, ...inArgs);
+
+      document.getElementById("templateName").value = saved.templateName || "";
+      document.getElementById("phoneField").value = saved.rawPhoneField || "";
+      document.getElementById("param1Field").value = saved.rawParam1Field || "";
+      document.getElementById("param2Field").value = saved.rawParam2Field || "";
+      document.getElementById("masterState").value = saved.masterState || "";
+      document.getElementById("flowId").value = saved.flowId || "";
+      document.getElementById("stateId").value = saved.stateId || "";
+    });
+
+    connection.on("requestedTriggerEventDefinition", (eventDefinitionModel) => {
+      if (eventDefinitionModel) {
+        eventDefinitionKey = eventDefinitionModel.eventDefinitionKey;
+      }
+    });
+
+    connection.trigger("requestTriggerEventDefinition");
+
+    function bindField(fieldName) {
+      if (!fieldName) return "";
+      return eventDefinitionKey ? `{{Event.${eventDefinitionKey}."${fieldName}"}}` : fieldName;
+    }
+
+    connection.on("clickedNext", () => {
+      const templateName = document.getElementById("templateName").value.trim();
+      const rawPhone = document.getElementById("phoneField").value.trim();
+      const rawParam1 = document.getElementById("param1Field").value.trim();
+      const rawParam2 = document.getElementById("param2Field").value.trim();
+
+      if (!templateName || !rawPhone) {
+        alert("Preencha o Nome do Template e o Campo de Telefone antes de continuar.");
+        return;
+      }
+
+      payload.arguments = payload.arguments || {};
+      payload.arguments.execute = payload.arguments.execute || {};
+      payload.arguments.execute.inArguments = [
+        {
+          phone: bindField(rawPhone),
+          templateName: templateName,
+          param1: bindField(rawParam1),
+          param2: bindField(rawParam2),
+          masterState: document.getElementById("masterState").value.trim(),
+          flowId: document.getElementById("flowId").value.trim(),
+          stateId: document.getElementById("stateId").value.trim(),
+          rawPhoneField: rawPhone,
+          rawParam1Field: rawParam1,
+          rawParam2Field: rawParam2
+        }
+      ];
+
+      payload.metaData = payload.metaData || {};
+      payload.metaData.isConfigured = true;
+      connection.trigger("updateActivity", payload);
+    });
+  </script>
+</body>
+</html>

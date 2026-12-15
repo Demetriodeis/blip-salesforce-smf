@@ -1,0 +1,72 @@
+{
+  "workflowApiVersion": "1.1",
+  "metaData": {
+    "icon": "https://www.blip.ai/favicon.ico",
+    "category": "message"
+  },
+  "type": "REST",
+  "lang": {
+    "en-US": {
+      "name": "WhatsApp Blip (Growth)",
+      "description": "Dispara mensagem ativa via API de Growth da Blip"
+    }
+  },
+  "arguments": {
+    "execute": {
+      "inArguments": [],
+      "outArguments": [],
+      "url": "https://workflow.endcreation.com.br/webhook/sfmc-blip-execute",
+      "verb": "POST",
+      "body": "",
+      "header": "",
+      "format": "json",
+      "useJwt": false,
+      "timeout": 10000
+    }
+  },
+  "configurationArguments": {
+    "save": {
+      "url": "https://workflow.endcreation.com.br/webhook/sfmc-blip-lifecycle",
+      "verb": "POST",
+      "useJwt": false
+    },
+    "publish": {
+      "url": "https://workflow.endcreation.com.br/webhook/sfmc-blip-lifecycle",
+      "verb": "POST",
+      "useJwt": false
+    },
+    "validate": {
+      "url": "https://workflow.endcreation.com.br/webhook/sfmc-blip-lifecycle",
+      "verb": "POST",
+      "useJwt": false
+    },
+    "stop": {
+      "url": "https://workflow.endcreation.com.br/webhook/sfmc-blip-lifecycle",
+      "verb": "POST",
+      "useJwt": false
+    }
+  },
+  "userInterfaces": {
+    "configModal": {
+      "height": 540,
+      "width": 600,
+      "url": "https://SUA-URL-ESTATICA/index.html"
+    }
+  },
+  "schema": {
+    "arguments": {
+      "execute": {
+        "inArguments": [
+          { "phone": { "dataType": "Phone", "isNullable": false, "direction": "in" } },
+          { "templateName": { "dataType": "Text", "isNullable": false, "direction": "in" } },
+          { "param1": { "dataType": "Text", "isNullable": true, "direction": "in" } },
+          { "param2": { "dataType": "Text", "isNullable": true, "direction": "in" } },
+          { "masterState": { "dataType": "Text", "isNullable": true, "direction": "in" } },
+          { "flowId": { "dataType": "Text", "isNullable": true, "direction": "in" } },
+          { "stateId": { "dataType": "Text", "isNullable": true, "direction": "in" } }
+        ],
+        "outArguments": []
+      }
+    }
+  }
+}
