@@ -50,7 +50,7 @@
     "configModal": {
       "height": 540,
       "width": 600,
-      "url": "https://SUA-URL-ESTATICA/index.html"
+      "url": "https://blip-salesforce-smf.vercel.app/index.html"
     }
   },
   "schema": {
